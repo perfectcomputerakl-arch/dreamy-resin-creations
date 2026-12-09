@@ -42,3 +42,7 @@ This is the first frontend foundation, not a live store yet:
 - `app.js` — demo catalogue, cart, currency display and rewards preview
 - `manifest.webmanifest`, `sw.js`, `icons/` — installable PWA foundation
 - `assets/` — customer-provided visual references (not final product photography)
+
+
+## Full-width hero banner update
+The homepage hero is now a full-width image carousel matching the supplied reference layout. It uses `assets/hero-banner.jpg` and `assets/slider-banner-2.png`, with autoplay, arrows, dots, and mobile responsive sizing. Upload the contents of this ZIP to the repository root and commit; do not upload the ZIP file itself.
