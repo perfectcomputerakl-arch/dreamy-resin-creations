@@ -19,3 +19,18 @@ function updateStamps(){stamps=Math.min(6,stamps);$('stampCount').textContent=st
 function openDrawer(id){$('overlay').classList.add('show');$(id).classList.add('open')};function closeAll(){$('overlay').classList.remove('show');document.querySelectorAll('.drawer').forEach(d=>d.classList.remove('open'));$('checkoutModal').classList.remove('show')}
 $('currency').value=currency;$('currency').onchange=e=>{currency=e.target.value;save();renderProducts();renderCart()};$('search').oninput=renderProducts;$('category').onchange=renderProducts;$('cartOpen').onclick=()=>openDrawer('cartDrawer');$('rewardsOpen').onclick=$('rewardsOpen2').onclick=()=>openDrawer('rewardsDrawer');$('overlay').onclick=closeAll;document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);$('checkoutBtn').onclick=()=>{if(!cart.length)return alert('Your bag is empty.');closeAll();$('checkoutModal').classList.add('show')};$('checkoutForm').onsubmit=e=>{e.preventDefault();stamps=Math.min(6,stamps+1);localStorage.setItem('dreamy_stamps',stamps);cart=[];save();renderCart();updateStamps();$('checkoutModal').classList.remove('show');alert('Demo order complete! One preview stamp has been added. No payment or real order was processed.');};$('contactForm').onsubmit=e=>{e.preventDefault();$('formMessage').textContent='Thank you! This demo form is not connected yet. Add your store email/backend before launch.';};$('menuBtn').onclick=()=>$('mainNav').classList.toggle('show');$('language').onchange=e=>{if(e.target.value==='hi'){alert('Hindi interface is planned for the next language pack. English is currently the complete interface.');e.target.value='en'}};$('year').textContent=new Date().getFullYear();renderProducts();renderCart();updateStamps();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+
+
+// Accessible responsive hero slider: auto-advance, arrows, dots and touch swipe.
+(()=>{
+ const root=document.querySelector('.hero-slider'); if(!root) return;
+ const slides=[...root.querySelectorAll('.hero-slide')]; const dots=[...root.querySelectorAll('.slider-dots button')];
+ const prev=root.querySelector('.slider-arrow.prev'), next=root.querySelector('.slider-arrow.next');
+ if(!slides.length) return; let current=0,timer=null,startX=0; const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function show(index){current=(index+slides.length)%slides.length; slides.forEach((s,i)=>{s.classList.toggle('active',i===current);s.setAttribute('aria-hidden',i===current?'false':'true')});dots.forEach((d,i)=>{d.classList.toggle('active',i===current);d.setAttribute('aria-selected',i===current?'true':'false')});}
+ function stop(){if(timer){clearInterval(timer);timer=null}} function start(){stop();if(!reduced)timer=setInterval(()=>show(current+1),5000)}
+ prev?.addEventListener('click',()=>{show(current-1);start()}); next?.addEventListener('click',()=>{show(current+1);start()}); dots.forEach((d,i)=>d.addEventListener('click',()=>{show(i);start()}));
+ root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',start);root.addEventListener('focusin',stop);root.addEventListener('focusout',start);
+ root.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX;stop()},{passive:true});root.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)show(current+(dx<0?1:-1));start()},{passive:true});
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());show(0);start();
+})();
