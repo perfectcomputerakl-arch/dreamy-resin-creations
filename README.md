@@ -45,4 +45,4 @@ This is the first frontend foundation, not a live store yet:
 
 
 ## Full-width hero banner update
-The homepage hero is now a full-width image carousel matching the supplied reference layout. It uses `assets/hero-banner.jpg` and `assets/slider-banner-2.png`, with autoplay, arrows, dots, and mobile responsive sizing. Upload the contents of this ZIP to the repository root and commit; do not upload the ZIP file itself.
+The homepage hero is a full-width slider with no mockup or framed card. Desktop and tablet show the banner at 2.4:1, phones use a 3:1 text-first crop. It uses `assets/hero-banner.jpg` and `assets/slider-banner-2.jpg`, with autoplay, arrows, dots, swipe and layout-stable sizing.

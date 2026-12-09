@@ -21,16 +21,29 @@ $('currency').value=currency;$('currency').onchange=e=>{currency=e.target.value;
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 
 
-// Accessible responsive hero slider: auto-advance, arrows, dots and touch swipe.
+// Full-width hero slider: auto-advance, arrows, dots, touch swipe, reduced-motion aware.
 (()=>{
  const root=document.querySelector('.hero-slider'); if(!root) return;
- const slides=[...root.querySelectorAll('.hero-slide')]; const dots=[...root.querySelectorAll('.slider-dots button')];
+ const slides=[...root.querySelectorAll('.hero-slide')];
+ const dots=[...root.querySelectorAll('.slider-dots button')];
  const prev=root.querySelector('.slider-arrow.prev'), next=root.querySelector('.slider-arrow.next');
- if(!slides.length) return; let current=0,timer=null,startX=0; const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- function show(index){current=(index+slides.length)%slides.length; slides.forEach((s,i)=>{s.classList.toggle('active',i===current);s.setAttribute('aria-hidden',i===current?'false':'true')});dots.forEach((d,i)=>{d.classList.toggle('active',i===current);d.setAttribute('aria-selected',i===current?'true':'false')});}
- function stop(){if(timer){clearInterval(timer);timer=null}} function start(){stop();if(!reduced)timer=setInterval(()=>show(current+1),5000)}
- prev?.addEventListener('click',()=>{show(current-1);start()}); next?.addEventListener('click',()=>{show(current+1);start()}); dots.forEach((d,i)=>d.addEventListener('click',()=>{show(i);start()}));
- root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',start);root.addEventListener('focusin',stop);root.addEventListener('focusout',start);
- root.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX;stop()},{passive:true});root.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)show(current+(dx<0?1:-1));start()},{passive:true});
- document.addEventListener('visibilitychange',()=>document.hidden?stop():start());show(0);start();
+ if(!slides.length) return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const DELAY=6000; let current=0,timer=null,startX=0,startY=0,tracking=false;
+ function fit(){const img=slides[current].querySelector('img');if(img&&img.offsetHeight)root.style.height=img.offsetHeight+'px'}
+ function show(i){current=(i+slides.length)%slides.length;slides.forEach((s,n)=>{const on=n===current;s.classList.toggle('active',on);s.setAttribute('aria-hidden',on?'false':'true')});dots.forEach((d,n)=>{const on=n===current;d.classList.toggle('active',on);if(on)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')});fit()}
+ function stop(){if(timer){clearInterval(timer);timer=null}}
+ function start(){stop();if(!reduced&&!document.hidden)timer=setInterval(()=>show(current+1),DELAY)}
+ function go(i){show(i);start()}
+ prev?.addEventListener('click',()=>go(current-1));
+ next?.addEventListener('click',()=>go(current+1));
+ dots.forEach((d,i)=>d.addEventListener('click',()=>go(i)));
+ root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',start);
+ root.addEventListener('focusin',stop);root.addEventListener('focusout',start);
+ root.addEventListener('touchstart',e=>{const t=e.changedTouches[0];startX=t.clientX;startY=t.clientY;tracking=true;stop()},{passive:true});
+ root.addEventListener('touchend',e=>{if(!tracking)return;tracking=false;const t=e.changedTouches[0],dx=t.clientX-startX,dy=t.clientY-startY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))show(current+(dx<0?1:-1));start()},{passive:true});
+ root.addEventListener('touchcancel',()=>{tracking=false;start()},{passive:true});
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+ slides.forEach(s=>s.querySelector('img')?.addEventListener('load',fit));if('ResizeObserver'in window)new ResizeObserver(fit).observe(root);else window.addEventListener('resize',fit);
+ show(0);start();
 })();
